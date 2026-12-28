@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pocket</title>
+<meta name="description" content="Small web apps that install on a phone and work offline.">
+<link rel="icon" href="workout/icon-192.png">
+<style>
+@font-face{font-family:Shoulders;src:url(workout/shoulders.woff2);font-weight:800}
+:root{color-scheme:light dark;--bg:#ffd23f;--ink:#1b1712}
+@media(prefers-color-scheme:dark){:root{--bg:#2a2205;--ink:#ffd23f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Roboto,system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:48px 20px}
+h1{font:800 clamp(56px,18vw,96px)/.9 Shoulders,Impact,sans-serif;margin:0 0 16px}
+ul{list-style:none;margin:32px 0;padding:0;border-bottom:2px solid}
+a{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:center;padding:16px 0;border-top:2px solid;color:inherit;text-decoration:none}
+a:focus-visible{outline:3px solid;outline-offset:4px}
+img{width:72px;height:72px;border-radius:16px}
+b{display:block;font:800 30px/1.1 Shoulders,Impact,sans-serif}
+</style></head><body><main>
+<h1>Pocket</h1>
+<p>Open one, then choose Install from Chrome's menu to keep it on your phone. They work offline.</p>
+<ul>
+  <li><a href="workout/"><img src="workout/icon-192.png" alt=""><span><b>Move Instead</b>A random exercise and how many to do.</span></a></li>
+</ul>
+</main></body></html>
