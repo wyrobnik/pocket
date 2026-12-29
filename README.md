@@ -4,7 +4,7 @@ Small web apps that install on a phone from Chrome and work offline. Each one is
 
 | App | What it does |
 | --- | --- |
-| [Move Instead](workout/) | Picks a random exercise and a number of reps, or a timed one. The list is editable. |
+| [Move Instead](workout/) | Picks a random exercise and a number of reps, a timed one, or a Beat Saber song. The list is editable. |
 
 The site is served by GitHub Pages from the root of the `main` branch. `index.html` links to every app.
 

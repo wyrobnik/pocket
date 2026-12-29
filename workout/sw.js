@@ -1,5 +1,5 @@
 // Change the version whenever any file changes, so installed copies update.
-const CACHE = 'move-instead-1';
+const CACHE = 'move-instead-2';
 const FILES = ['./', 'manifest.webmanifest', 'shoulders.woff2', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', e => {

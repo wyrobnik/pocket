@@ -8,9 +8,9 @@
 <style>
 @font-face{font-family:Shoulders;src:url(shoulders.woff2);font-weight:800}
 :root{color-scheme:light dark;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--ink:#1b1712;--g:#ffd23f;--on:#fff}
-body[data-c=pull]{--g:#ff8a5c}body[data-c=squat]{--g:#7cc6fe}body[data-c=bike]{--g:#f7a8d0}body[data-c=other]{--g:#c9b6ff}
+body[data-c=pull]{--g:#ff8a5c}body[data-c=squat]{--g:#7cc6fe}body[data-c=bike]{--g:#f7a8d0}body[data-c=beat]{--g:#6fe3cd}body[data-c=other]{--g:#c9b6ff}
 @media(prefers-color-scheme:dark){:root{--ink:#ffd23f;--g:#2a2205;--on:#1b1712}
-body[data-c=pull]{--g:#34140a;--ink:#ff9d75}body[data-c=squat]{--g:#0a2236;--ink:#8fd0ff}body[data-c=bike]{--g:#34102a;--ink:#f9b4d8}body[data-c=other]{--g:#1f1638;--ink:#cdbcff}}
+body[data-c=pull]{--g:#34140a;--ink:#ff9d75}body[data-c=squat]{--g:#0a2236;--ink:#8fd0ff}body[data-c=bike]{--g:#34102a;--ink:#f9b4d8}body[data-c=beat]{--g:#062e28;--ink:#7ff0da}body[data-c=other]{--g:#1f1638;--ink:#cdbcff}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{background:var(--g);color:var(--ink);font:17px/1.4 Roboto,system-ui,sans-serif;user-select:none;overflow:hidden}
@@ -59,11 +59,17 @@ const DEFAULTS=[
  {name:'Push-ups',kind:'push',min:8,max:12,unit:'reps',on:true},
  {name:'Pull-ups',kind:'pull',min:3,max:6,unit:'reps',on:true},
  {name:'Squats',kind:'squat',min:15,max:25,unit:'reps',on:true},
- {name:'Bike',kind:'bike',min:5,max:5,unit:'min',on:true}];
+ {name:'Bike',kind:'bike',min:5,max:5,unit:'min',on:true},
+ {name:'Beat Saber',kind:'beat',min:1,max:1,unit:'song',on:true}];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('move-instead:'+k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem('move-instead:'+k,JSON.stringify(v))}catch{}};
 let list=load('list',DEFAULTS),log=load('log',[]),last=load('last',''),cur,state='pick',end=0,left=0,pickedAt=0,removed=null,tick=0;
 const DAY=864e5;
+/* Lists saved before Beat Saber was a default get it once; deleting it afterwards sticks. */
+if(!load('has-beat',false)){
+  if(!list.some(e=>e.kind==='beat'||/beat sab/i.test(e.name))){list.push(DEFAULTS.find(e=>e.kind==='beat'));save('list',list)}
+  save('has-beat',true);
+}
 
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function pick(){
@@ -100,7 +106,7 @@ function draw(){
     $('big').textContent='One more';$('big').onclick=pick;
   }else{
     const timed=cur.unit==='min';
-    $('what').textContent=timed?(state==='pick'?(cur.n===1?'minute':'minutes')+', '+cur.name.toLowerCase():cur.name):cur.name;
+    $('what').textContent=timed?(state==='pick'?(cur.n===1?'minute':'minutes')+', '+cur.name.toLowerCase():cur.name):cur.unit==='song'?cur.name+(cur.n===1?' song':' songs'):cur.name;
     if(state==='pick'){$('n').textContent=cur.n;$('big').textContent=timed?'Start timer':'Done';
       $('big').onclick=timed?()=>{left=cur.n*6e4;startTimer()}:finish;btns=[['Another',pick]]}
     else{$('n').className='time';showTime();
@@ -129,6 +135,13 @@ function figure(s){
     return w(88)+w(232)+pl([[88,150],[138,96],[158,146],[88,150]],'',6)+pl([[138,96],[212,92],[158,146]],'',6)+pl([[232,150],[208,76],[220,72]],'',6)+pl([[124,84],[146,84]],'',8)
       +leg(a+Math.PI,'far')+leg(a,'')+pl([hip,[176,34]])+pl([[176,34],[190,62],[218,70]],'',11)+head([196,18]);
   }
+  if(kind==='beat'){
+    const sh=[160,72],arm=(side,q)=>{const a=q,x=160+side*38,e=[160+side*28,96-10*Math.sin(a)],h=[x+side*8*Math.cos(a),92-26*Math.sin(a)],d=[side*Math.cos(a),-Math.sin(a)];
+      return pl([sh,e,h],'',12)+pl([h,[h[0]+d[0]*62,h[1]+d[1]*62]],'',6)},w=1.15*Math.sin(s*4.2);
+    const cube=(x,y)=>`<rect x="${x-17}" y="${y-17}" width="34" height="34" rx="6" stroke-width="5"/><path stroke-width="5" d="M${x-7} ${y-3}l7 7l7 -7"/>`;
+    return `<path stroke-width="4" d="M20 196H300"/>`+cube(38,42)+cube(282,42)+pl([sh,[160,124],[146,156],[140,186]])+pl([[160,124],[174,156],[180,186]])
+      +arm(1,w)+arm(-1,-w)+head([160,44])+`<path stroke-width="13" d="M151 43H169"/>`;
+  }
   const [A,B,T]=POSES[kind]||POSES.other,k=(1-Math.cos(s*2*Math.PI/T))/2,p=A.map((q,i)=>q.map((v,j)=>v+(B[i][j]-v)*k));
   const [h,sh,hi,kn,ft,el,ha]=p;
   let o=kind==='pull'?`<path stroke-width="8" d="M70 24H250"/>`:`<path stroke-width="4" d="M20 196H300"/>`;
@@ -149,7 +162,7 @@ function rows(){
   $('rows').replaceChildren(...list.map((e,i)=>{
     const r=document.createElement('div');r.className='row'+(e.on?'':' off');
     r.innerHTML=`<input type="checkbox" aria-label="Use this exercise"><input class="name" maxlength="24" placeholder="Name" aria-label="Name"><button aria-label="Delete">✕</button>
-<div class="nums"><input type="number" inputmode="numeric" min="1" max="999" aria-label="Lowest"><span>to</span><input type="number" inputmode="numeric" min="1" max="999" aria-label="Highest"><button aria-label="Switch between reps and minutes"></button></div>`;
+<div class="nums"><input type="number" inputmode="numeric" min="1" max="999" aria-label="Lowest"><span>to</span><input type="number" inputmode="numeric" min="1" max="999" aria-label="Highest"><button aria-label="Switch between reps, minutes and songs"></button></div>`;
     const [c,n,lo,hi]=r.querySelectorAll('input'),[del,un]=r.querySelectorAll('button');
     c.checked=e.on;n.value=e.name;lo.value=e.min;hi.value=e.max;un.textContent=e.unit;
     const put=()=>save('list',list),num=v=>Math.min(999,Math.max(1,Math.round(+v)||1));
@@ -157,7 +170,7 @@ function rows(){
     n.oninput=()=>{e.name=n.value;put()};
     lo.onchange=()=>{e.min=lo.value=num(lo.value);if(e.max<e.min)e.max=hi.value=e.min;put()};
     hi.onchange=()=>{e.max=hi.value=num(hi.value);if(e.min>e.max)e.min=lo.value=e.max;put()};
-    un.onclick=()=>{e.unit=un.textContent=e.unit==='min'?'reps':'min';put()};
+    un.onclick=()=>{e.unit=un.textContent={reps:'min',min:'song',song:'reps'}[e.unit];put()};
     del.onclick=()=>{removed=[i,e];list.splice(i,1);put();rows()};
     return r}));
 }
